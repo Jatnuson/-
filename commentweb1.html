@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบแสดงความคิดเห็นแบบเรียลไทม์</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Noto Sans Thai', sans-serif;
+        }
+        .comment-slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-50 to-blue-50 min-h-screen">
+    <!-- Header -->
+    <div class="bg-white shadow-lg border-b-4 border-purple-500">
+        <div class="max-w-4xl mx-auto px-6 py-6">
+            <h1 class="text-3xl font-bold text-gray-800 text-center">💬 ระบบแสดงความคิดเห็นแบบเรียลไทม์</h1>
+            <p class="text-gray-600 text-center mt-2">แบ่งปันความคิดเห็นของคุณและดูความคิดเห็นของคนอื่นแบบทันที</p>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-6 py-8">
+        <!-- Comment Form -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-8 border border-purple-100">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-6 flex items-center">
+                <span class="bg-purple-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm mr-3">✏️</span>
+                เขียนความคิดเห็น
+            </h2>
+            
+            <form id="commentForm" class="space-y-4">
+                <div>
+                    <label for="userName" class="block text-sm font-medium text-gray-700 mb-2">ชื่อของคุณ</label>
+                    <input type="text" id="userName" name="userName" 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200"
+                           placeholder="กรอกชื่อของคุณ..." required>
+                </div>
+                
+                <div>
+                    <label for="commentText" class="block text-sm font-medium text-gray-700 mb-2">ความคิดเห็น</label>
+                    <textarea id="commentText" name="commentText" rows="4"
+                              class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200 resize-none"
+                              placeholder="แบ่งปันความคิดเห็นของคุณ..." required></textarea>
+                </div>
+                
+                <button type="submit" 
+                        class="w-full bg-gradient-to-r from-purple-500 to-blue-500 text-white font-semibold py-3 px-6 rounded-xl hover:from-purple-600 hover:to-blue-600 transform hover:scale-105 transition-all duration-200 shadow-lg">
+                    📤 ส่งความคิดเห็น
+                </button>
+            </form>
+        </div>
+
+        <!-- Live Comments Counter -->
+        <div class="bg-white rounded-2xl shadow-xl p-6 mb-8 border border-green-100">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xl font-semibold text-gray-800 flex items-center">
+                    <span class="bg-green-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm mr-3">📊</span>
+                    สถิติแบบเรียลไทม์
+                </h3>
+                <div class="flex items-center space-x-4">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-green-600" id="totalComments">0</div>
+                        <div class="text-sm text-gray-600">ความคิดเห็นทั้งหมด</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-blue-600" id="onlineUsers">1</div>
+                        <div class="text-sm text-gray-600">ผู้ใช้ออนไลน์</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comments Display -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+            <h3 class="text-2xl font-semibold text-gray-800 mb-6 flex items-center">
+                <span class="bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm mr-3">💭</span>
+                ความคิดเห็นล่าสุด
+                <span class="ml-3 pulse-animation">🔴</span>
+                <span class="text-sm font-normal text-green-600 ml-2">LIVE</span>
+            </h3>
+            
+            <div id="commentsContainer" class="space-y-4">
+                <div class="text-center py-12 text-gray-500">
+                    <div class="text-6xl mb-4">💬</div>
+                    <p class="text-lg">ยังไม่มีความคิดเห็น</p>
+                    <p class="text-sm">เป็นคนแรกที่แสดงความคิดเห็น!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Login -->
+        <div id="adminLogin" class="mt-8 bg-gray-800 rounded-2xl shadow-xl p-8 text-white">
+            <h3 class="text-xl font-semibold mb-4 flex items-center">
+                <span class="bg-red-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm mr-3">🔐</span>
+                เข้าสู่ระบบ Admin
+            </h3>
+            
+            <div class="max-w-md mx-auto">
+                <form id="adminLoginForm" class="space-y-4">
+                    <div>
+                        <label for="adminPassword" class="block text-sm font-medium mb-2">รหัสผ่าน Admin</label>
+                        <input type="password" id="adminPassword" 
+                               class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-xl text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent transition-all duration-200"
+                               placeholder="กรอกรหัสผ่าน Admin...">
+                    </div>
+                    <button type="submit" 
+                            class="w-full bg-gradient-to-r from-yellow-500 to-orange-500 text-black font-semibold py-3 px-6 rounded-xl hover:from-yellow-600 hover:to-orange-600 transform hover:scale-105 transition-all duration-200 shadow-lg">
+                        🔓 เข้าสู่ระบบ
+                    </button>
+                </form>
+                <div class="mt-4 text-center text-sm text-gray-400">
+                    <p>💡 รหัสผ่าน: <code class="bg-gray-700 px-2 py-1 rounded">_</code></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Panel (Hidden Background Storage) -->
+        <div id="adminPanel" class="mt-8 bg-gray-800 rounded-2xl shadow-xl p-8 text-white hidden">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-semibold flex items-center">
+                    <span class="bg-yellow-500 text-black rounded-full w-8 h-8 flex items-center justify-center text-sm mr-3">⚙️</span>
+                    แผงควบคุมข้อมูลเบื้องหลัง
+                </h3>
+                <button onclick="logoutAdmin()" 
+                        class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg transition-colors text-sm">
+                    🚪 ออกจากระบบ
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h4 class="font-medium mb-2">📁 ข้อมูลที่เก็บไว้:</h4>
+                    <div class="bg-gray-700 rounded-lg p-4 text-sm font-mono max-h-40 overflow-y-auto" id="storageDisplay">
+                        {"comments": [], "totalCount": 0}
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-medium mb-2">🔧 การจัดการ:</h4>
+                    <div class="space-y-2">
+                        <button onclick="exportComments()" 
+                                class="w-full bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg transition-colors">
+                            📥 ส่งออกข้อมูล
+                        </button>
+                        <button onclick="clearAllComments()" 
+                                class="w-full bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg transition-colors">
+                            🗑️ ลบข้อมูลทั้งหมด
+                        </button>
+                        <button onclick="showDetailedStats()" 
+                                class="w-full bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition-colors">
+                            📊 สถิติรายละเอียด
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Detailed Stats (Hidden by default) -->
+            <div id="detailedStats" class="mt-6 bg-gray-700 rounded-lg p-4 hidden">
+                <h4 class="font-medium mb-3">📈 สถิติรายละเอียด</h4>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                    <div class="text-center">
+                        <div class="text-lg font-bold text-green-400" id="todayComments">0</div>
+                        <div class="text-gray-400">วันนี้</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-lg font-bold text-blue-400" id="weekComments">0</div>
+                        <div class="text-gray-400">สัปดาห์นี้</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-lg font-bold text-purple-400" id="avgLength">0</div>
+                        <div class="text-gray-400">ความยาวเฉลี่ย</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-lg font-bold text-yellow-400" id="uniqueUsers">0</div>
+                        <div class="text-gray-400">ผู้ใช้ไม่ซ้ำ</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ระบบจัดเก็บข้อมูลในพื้นหลัง
+        class CommentStorage {
+            constructor() {
+                this.comments = JSON.parse(localStorage.getItem('liveComments') || '[]');
+                this.updateDisplay();
+            }
+
+            addComment(comment) {
+                comment.id = Date.now();
+                comment.timestamp = new Date().toLocaleString('th-TH');
+                this.comments.unshift(comment);
+                this.saveToStorage();
+                this.updateDisplay();
+                return comment;
+            }
+
+            saveToStorage() {
+                localStorage.setItem('liveComments', JSON.stringify(this.comments));
+            }
+
+            updateDisplay() {
+                document.getElementById('storageDisplay').textContent = 
+                    JSON.stringify({
+                        comments: this.comments,
+                        totalCount: this.comments.length,
+                        lastUpdated: new Date().toLocaleString('th-TH')
+                    }, null, 2);
+            }
+
+            clear() {
+                this.comments = [];
+                this.saveToStorage();
+                this.updateDisplay();
+            }
+
+            export() {
+                const dataStr = JSON.stringify(this.comments, null, 2);
+                const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                const url = URL.createObjectURL(dataBlob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `comments_${new Date().toISOString().split('T')[0]}.json`;
+                link.click();
+                URL.revokeObjectURL(url);
+            }
+        }
+
+        // เริ่มต้นระบบ
+        const storage = new CommentStorage();
+        let commentCount = storage.comments.length;
+
+        // อัพเดทสถิติ
+        function updateStats() {
+            document.getElementById('totalComments').textContent = commentCount;
+            document.getElementById('onlineUsers').textContent = Math.floor(Math.random() * 5) + 1;
+        }
+
+        // แสดงความคิดเห็น
+        function displayComment(comment) {
+            const container = document.getElementById('commentsContainer');
+            
+            // ลบข้อความ "ยังไม่มีความคิดเห็น" ถ้ามี
+            if (container.children.length === 1 && container.children[0].classList.contains('text-center')) {
+                container.innerHTML = '';
+            }
+
+            const commentElement = document.createElement('div');
+            commentElement.className = 'comment-slide-in bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl p-6 border border-purple-200 shadow-sm hover:shadow-md transition-shadow';
+            
+            commentElement.innerHTML = `
+                <div class="flex items-start space-x-4">
+                    <div class="bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-full w-12 h-12 flex items-center justify-center font-bold text-lg">
+                        ${comment.userName.charAt(0).toUpperCase()}
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <h4 class="font-semibold text-gray-800">${comment.userName}</h4>
+                            <span class="text-xs text-gray-500 bg-gray-200 px-2 py-1 rounded-full">
+                                ${comment.timestamp}
+                            </span>
+                            <span class="text-xs bg-green-100 text-green-600 px-2 py-1 rounded-full">ใหม่</span>
+                        </div>
+                        <p class="text-gray-700 leading-relaxed">${comment.commentText}</p>
+                        <div class="flex items-center space-x-4 mt-3 text-sm text-gray-500">
+                            <button class="hover:text-purple-600 transition-colors">👍 ถูกใจ</button>
+                            <button class="hover:text-purple-600 transition-colors">💬 ตอบกลับ</button>
+                            <button class="hover:text-purple-600 transition-colors">📤 แชร์</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            container.insertBefore(commentElement, container.firstChild);
+        }
+
+        // โหลดความคิดเห็นที่มีอยู่
+        function loadExistingComments() {
+            storage.comments.forEach(comment => {
+                displayComment(comment);
+            });
+            updateStats();
+        }
+
+        // จัดการฟอร์ม
+        document.getElementById('commentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const userName = document.getElementById('userName').value.trim();
+            const commentText = document.getElementById('commentText').value.trim();
+            
+            if (userName && commentText) {
+                const newComment = storage.addComment({
+                    userName: userName,
+                    commentText: commentText
+                });
+                
+                displayComment(newComment);
+                commentCount++;
+                updateStats();
+                
+                // ล้างฟอร์ม
+                document.getElementById('commentText').value = '';
+                
+                // แสดงข้อความสำเร็จ
+                showSuccessMessage();
+            }
+        });
+
+        // แสดงข้อความสำเร็จ
+        function showSuccessMessage() {
+            const button = document.querySelector('button[type="submit"]');
+            const originalText = button.innerHTML;
+            button.innerHTML = '✅ ส่งสำเร็จแล้ว!';
+            button.classList.add('bg-green-500');
+            
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.classList.remove('bg-green-500');
+            }, 2000);
+        }
+
+        // ระบบ Admin Authentication
+        let isAdminLoggedIn = localStorage.getItem('adminLoggedIn') === 'true';
+        const ADMIN_PASSWORD = 'admin123';
+
+        // ตรวจสอบสถานะ Admin เมื่อโหลดหน้า
+        function checkAdminStatus() {
+            if (isAdminLoggedIn) {
+                document.getElementById('adminLogin').classList.add('hidden');
+                document.getElementById('adminPanel').classList.remove('hidden');
+            }
+        }
+
+        // จัดการการเข้าสู่ระบบ Admin
+        document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const password = document.getElementById('adminPassword').value;
+            
+            if (password === ADMIN_PASSWORD) {
+                isAdminLoggedIn = true;
+                localStorage.setItem('adminLoggedIn', 'true');
+                document.getElementById('adminLogin').classList.add('hidden');
+                document.getElementById('adminPanel').classList.remove('hidden');
+                document.getElementById('adminPassword').value = '';
+                
+                // แสดงข้อความสำเร็จ
+                showAdminLoginSuccess();
+            } else {
+                showAdminLoginError();
+            }
+        });
+
+        // แสดงข้อความเข้าสู่ระบบสำเร็จ
+        function showAdminLoginSuccess() {
+            const button = document.querySelector('#adminLoginForm button');
+            const originalText = button.innerHTML;
+            button.innerHTML = '✅ เข้าสู่ระบบสำเร็จ!';
+            button.classList.add('bg-green-500');
+            
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.classList.remove('bg-green-500');
+            }, 2000);
+        }
+
+        // แสดงข้อความรหัสผ่านผิด
+        function showAdminLoginError() {
+            const input = document.getElementById('adminPassword');
+            const button = document.querySelector('#adminLoginForm button');
+            const originalText = button.innerHTML;
+            
+            input.classList.add('border-red-500', 'bg-red-900');
+            button.innerHTML = '❌ รหัสผ่านผิด!';
+            button.classList.add('bg-red-500');
+            
+            setTimeout(() => {
+                input.classList.remove('border-red-500', 'bg-red-900');
+                button.innerHTML = originalText;
+                button.classList.remove('bg-red-500');
+                input.value = '';
+            }, 2000);
+        }
+
+        // ออกจากระบบ Admin
+        function logoutAdmin() {
+            isAdminLoggedIn = false;
+            localStorage.removeItem('adminLoggedIn');
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('adminLogin').classList.remove('hidden');
+            document.getElementById('detailedStats').classList.add('hidden');
+        }
+
+        // ฟังก์ชันสำหรับแผงควบคุม
+        function exportComments() {
+            if (!isAdminLoggedIn) return;
+            storage.export();
+        }
+
+        function clearAllComments() {
+            if (!isAdminLoggedIn) return;
+            if (confirm('คุณแน่ใจหรือไม่ที่จะลบความคิดเห็นทั้งหมด?')) {
+                storage.clear();
+                document.getElementById('commentsContainer').innerHTML = `
+                    <div class="text-center py-12 text-gray-500">
+                        <div class="text-6xl mb-4">💬</div>
+                        <p class="text-lg">ยังไม่มีความคิดเห็น</p>
+                        <p class="text-sm">เป็นคนแรกที่แสดงความคิดเห็น!</p>
+                    </div>
+                `;
+                commentCount = 0;
+                updateStats();
+                updateDetailedStats();
+            }
+        }
+
+        // แสดงสถิติรายละเอียด
+        function showDetailedStats() {
+            if (!isAdminLoggedIn) return;
+            const statsDiv = document.getElementById('detailedStats');
+            statsDiv.classList.toggle('hidden');
+            updateDetailedStats();
+        }
+
+        // อัพเดทสถิติรายละเอียด
+        function updateDetailedStats() {
+            if (!isAdminLoggedIn) return;
+            
+            const today = new Date().toDateString();
+            const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+            
+            const todayComments = storage.comments.filter(comment => 
+                new Date(comment.timestamp).toDateString() === today
+            ).length;
+            
+            const weekComments = storage.comments.filter(comment => 
+                new Date(comment.timestamp) >= weekAgo
+            ).length;
+            
+            const avgLength = storage.comments.length > 0 
+                ? Math.round(storage.comments.reduce((sum, comment) => 
+                    sum + comment.commentText.length, 0) / storage.comments.length)
+                : 0;
+            
+            const uniqueUsers = new Set(storage.comments.map(comment => 
+                comment.userName.toLowerCase()
+            )).size;
+            
+            document.getElementById('todayComments').textContent = todayComments;
+            document.getElementById('weekComments').textContent = weekComments;
+            document.getElementById('avgLength').textContent = avgLength;
+            document.getElementById('uniqueUsers').textContent = uniqueUsers;
+        }
+
+        // จำลองผู้ใช้ออนไลน์
+        setInterval(updateStats, 3000);
+
+        // โหลดข้อมูลเมื่อเริ่มต้น
+        checkAdminStatus();
+        loadExistingComments();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'969c74b613ad2db4',t:'MTc1NDI5Mzc0My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
